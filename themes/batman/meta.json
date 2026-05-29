@@ -1,0 +1,9 @@
+{
+  "name": "Batman",
+  "id": "batman",
+  "version": "1.0.0",
+  "description": "Batcave operations center — cold, precise, tactical",
+  "author": "HeroShell",
+  "primary_color": "#F0C040",
+  "background_color": "#0A0A0A"
+}

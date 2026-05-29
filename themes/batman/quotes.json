@@ -1,0 +1,32 @@
+{
+  "startup": [
+    "The night is darkest just before the dawn.",
+    "It's not who I am underneath, but what I do that defines me.",
+    "I'm whatever Gotham needs me to be.",
+    "A hero can be anyone.",
+    "Watch begins."
+  ],
+  "failure": [
+    "Why do we fall? So we can learn to pick ourselves up.",
+    "Even the world's greatest detective fails. Adapt.",
+    "Failure is instructive. Adjust and continue.",
+    "Darkness is not the end. Try again."
+  ],
+  "success": [
+    "Objective secured.",
+    "Evidence filed.",
+    "Gotham is safer tonight.",
+    "The work continues."
+  ],
+  "idle": [
+    "The city never sleeps. Neither does the work.",
+    "Patience is also a form of action.",
+    "Still here. Still watching.",
+    "Vigilance is not a state — it's a habit."
+  ],
+  "git_push": [
+    "Evidence filed.",
+    "Report delivered.",
+    "Intel secured."
+  ]
+}

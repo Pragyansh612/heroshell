@@ -1,0 +1,32 @@
+{
+  "startup": [
+    "With great power comes great responsibility.",
+    "Hey. We're up.",
+    "Suit online. Ready when you are.",
+    "VEX: all systems go.",
+    "Whatever life holds in store for me, I will never forget these words."
+  ],
+  "failure": [
+    "Yeah, that didn't work. Try again?",
+    "VEX: recalculating. you've got this.",
+    "Failure's just data. Use it.",
+    "Even Spider-Man falls sometimes. Get back up."
+  ],
+  "success": [
+    "Nailed it.",
+    "VEX: clean execution.",
+    "That's how we do it.",
+    "Got it. What's next?"
+  ],
+  "idle": [
+    "Still here. Taking a breather?",
+    "VEX: nothing on the scanner. quiet night.",
+    "i love this view, by the way.",
+    "standing by whenever you're ready."
+  ],
+  "git_push": [
+    "Web filed.",
+    "Sent. Nice work.",
+    "VEX: commit looks clean."
+  ]
+}

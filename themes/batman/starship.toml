@@ -1,0 +1,138 @@
+# Fix batman starship.toml
+cat > ~/Desktop/codinggggg/me/heroshell/themes/batman/starship.toml << 'EOF'
+format = "$username$hostname$directory$git_branch$git_status$python$nodejs$docker_context$cmd_duration$line_break$character"
+
+[character]
+success_symbol = "[🦇](bold #F0C040)"
+error_symbol = "[✗](bold red)"
+
+[username]
+style_user = "bold #F0C040"
+format = "[$user]($style)"
+show_always = false
+
+[hostname]
+style = "#888888"
+format = "[@$hostname]($style)"
+ssh_only = false
+
+[directory]
+style = "#F0C040"
+format = "[ $path]($style)"
+truncation_length = 3
+truncate_to_repo = true
+
+[git_branch]
+symbol = ""
+style = "#888888"
+format = " [│](bold #2A2A2A) [$symbol$branch]($style)"
+
+[git_status]
+style = "#F0C040"
+format = "[$all_status$ahead_behind]($style)"
+ahead = " ↑${count}"
+behind = " ↓${count}"
+modified = " ✎${count}"
+staged = " ✓${count}"
+untracked = " ?${count}"
+deleted = " ✗${count}"
+
+[time]
+disabled = false
+format = " [│](bold #2A2A2A) [$time]($style)"
+style = "#888888"
+time_format = "%H:%M"
+
+[python]
+symbol = "py "
+style = "#888888"
+format = " [│](bold #2A2A2A) [$symbol$version]($style)"
+
+[nodejs]
+symbol = "node "
+style = "#888888"
+format = " [│](bold #2A2A2A) [$symbol$version]($style)"
+
+[docker_context]
+symbol = "docker "
+style = "#888888"
+format = " [│](bold #2A2A2A) [$symbol$context]($style)"
+
+[cmd_duration]
+min_time = 2000
+format = " [│](bold #2A2A2A) [⏱ $duration]($style)"
+style = "#888888"
+
+[line_break]
+disabled = false
+
+[jobs]
+symbol = "◈ "
+style = "#F0C040"
+EOF
+
+# Fix spiderman starship.toml
+cat > ~/Desktop/codinggggg/me/heroshell/themes/spiderman/starship.toml << 'EOF'
+format = "$username$hostname$directory$git_branch$git_status$python$nodejs$docker_context$cmd_duration$line_break$character"
+
+[character]
+success_symbol = "[🕷](bold #E23636)"
+error_symbol = "[✗](bold red)"
+
+[username]
+style_user = "bold #E23636"
+format = "[$user]($style)"
+show_always = false
+
+[hostname]
+style = "#4169E1"
+format = "[@$hostname]($style)"
+ssh_only = false
+
+[directory]
+style = "#E23636"
+format = "[ $path]($style)"
+truncation_length = 3
+
+[git_branch]
+symbol = ""
+style = "#4169E1"
+format = " [│](bold #1A1A2E) [$symbol$branch]($style)"
+
+[git_status]
+style = "#E23636"
+format = "[$all_status$ahead_behind]($style)"
+ahead = " ↑${count}"
+behind = " ↓${count}"
+modified = " ✎${count}"
+staged = " ✓${count}"
+
+[time]
+disabled = false
+format = " [│](bold #1A1A2E) [$time]($style)"
+style = "#4169E1"
+time_format = "%H:%M"
+
+[python]
+symbol = "py "
+style = "#4169E1"
+format = " [│](bold #1A1A2E) [$symbol$version]($style)"
+
+[nodejs]
+symbol = "node "
+style = "#4169E1"
+format = " [│](bold #1A1A2E) [$symbol$version]($style)"
+
+[docker_context]
+symbol = "docker "
+style = "#4169E1"
+format = " [│](bold #1A1A2E) [$symbol$context]($style)"
+
+[cmd_duration]
+min_time = 2000
+format = " [│](bold #1A1A2E) [⏱ $duration]($style)"
+style = "#4169E1"
+
+[line_break]
+disabled = false
+EOF

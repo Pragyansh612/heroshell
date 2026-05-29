@@ -1,0 +1,143 @@
+#!/usr/bin/env python3
+"""
+HeroShell — main CLI entry point.
+Usage: hero [command] [args]
+"""
+
+import sys
+import os
+
+# Ensure heroshell package is importable
+INSTALL_DIR = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, INSTALL_DIR)
+
+from core.utils import get_current_theme, ensure_config_dir
+
+def print_help():
+    theme = get_current_theme()
+    p = "#F0C040" if theme == "batman" else "#E23636"
+    from rich.console import Console
+    c = Console()
+    c.print()
+    c.print(f"  [{p}]HeroShell[/{p}]  — context-aware developer command center")
+    c.print()
+    c.print("  [bold]Commands:[/bold]")
+    c.print("  hero                    — main panel (project + actions)")
+    c.print("  hero batman             — switch to Batman theme")
+    c.print("  hero spiderman          — switch to Spider-Man theme")
+    c.print("  hero status             — system diagnostics")
+    c.print("  hero doctor             — environment health check")
+    c.print("  hero run N              — execute suggested action N")
+    c.print("  hero mission [cmd]      — task board")
+    c.print("  hero help               — this screen")
+    c.print()
+
+def main():
+    ensure_config_dir()
+    args = sys.argv[1:]
+
+    if not args:
+        from commands.hero_default import run
+        run()
+        return
+
+    cmd = args[0].lower()
+
+    # Internal hooks called by Zsh
+    if cmd == "_cinematic":
+        from core.theme_engine import run_cinematic
+        run_cinematic()
+        return
+
+    if cmd == "_session":
+        from commands.hero_default import run
+        run()
+        return
+
+    if cmd == "_exit":
+        from core.session import write_session
+        write_session()
+        return
+
+    if cmd == "_track":
+        # Track command stats
+        return
+
+    if cmd == "_stat":
+        return
+
+    # Theme switching
+    if cmd in ("batman", "spiderman"):
+        from core.theme_engine import switch_theme, run_cinematic
+        from rich.console import Console
+        c = Console()
+        success = switch_theme(cmd)
+        if success:
+            theme = "Batman" if cmd == "batman" else "Spider-Man"
+            p = "#F0C040" if cmd == "batman" else "#E23636"
+            c.print(f"\n  [{p}]Switching to {theme}...[/{p}]\n")
+            run_cinematic(cmd)
+        else:
+            c.print(f"  [red]Theme '{cmd}' not found.[/red]")
+        return
+
+    if cmd == "status":
+        from commands.hero_status import run
+        run(args[1:])
+        return
+
+    if cmd == "doctor":
+        from commands.hero_doctor import run
+        run(args[1:])
+        return
+
+    if cmd == "run":
+        _run_action(args[1:])
+        return
+
+    if cmd in ("help", "--help", "-h"):
+        print_help()
+        return
+
+    # Unknown command
+    from rich.console import Console
+    c = Console()
+    c.print(f"  [yellow]hero: unknown command '{cmd}'[/yellow]")
+    c.print("  Run [bold]hero help[/bold] to see available commands.")
+
+def _run_action(args):
+    """Execute a numbered suggested action."""
+    from rich.console import Console
+    from core.context_graph import collect
+    from core.action_engine import generate_actions
+    import subprocess
+    c = Console()
+
+    if not args:
+        c.print("  [yellow]Usage: hero run N[/yellow]")
+        return
+
+    try:
+        n = int(args[0])
+    except ValueError:
+        c.print(f"  [red]Invalid action number: {args[0]}[/red]")
+        return
+
+    ctx = collect()
+    actions = generate_actions(ctx)
+
+    if n < 1 or n > len(actions):
+        c.print(f"  [yellow]No action {n}. Run [bold]hero[/bold] to see current actions.[/yellow]")
+        return
+
+    action = actions[n - 1]
+    cmd = action["command"]
+    theme = get_current_theme()
+    p = "#F0C040" if theme == "batman" else "#E23636"
+    s = "#888888"
+
+    c.print(f"\n  [{p}]Running:[/{p}] [{s}]{cmd}[/{s}]\n")
+    os.system(cmd)
+
+if __name__ == "__main__":
+    main()

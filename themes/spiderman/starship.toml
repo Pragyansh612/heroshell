@@ -1,0 +1,63 @@
+# Spider-Man theme — Starship prompt config
+# Fast, energetic, alive
+
+[character]
+success_symbol = "[🕷](bold #E23636)"
+error_symbol = "[✗](bold red)"
+
+[username]
+style_user = "bold #E23636"
+format = "[$user]($style)"
+show_always = false
+
+[hostname]
+style = "#4169E1"
+format = "[@$hostname]($style)"
+ssh_only = false
+
+[directory]
+style = "#E23636"
+format = "[ $path]($style)"
+truncation_length = 3
+
+[git_branch]
+symbol = ""
+style = "#4169E1"
+format = " [│](bold #1A1A2E) [$symbol$branch]($style)"
+
+[git_status]
+style = "#E23636"
+format = "[$all_status$ahead_behind]($style)"
+ahead = " ↑${count}"
+behind = " ↓${count}"
+modified = " ✎${count}"
+staged = " ✓${count}"
+
+[time]
+disabled = false
+format = " [│](bold #1A1A2E) [$time]($style)"
+style = "#4169E1"
+time_format = "%H:%M"
+
+[python]
+symbol = "py "
+style = "#4169E1"
+format = " [│](bold #1A1A2E) [$symbol$version]($style)"
+
+[nodejs]
+symbol = "node "
+style = "#4169E1"
+format = " [│](bold #1A1A2E) [$symbol$version]($style)"
+
+[docker_context]
+symbol = "docker "
+style = "#4169E1"
+format = " [│](bold #1A1A2E) [$symbol$context]($style)"
+
+[cmd_duration]
+min_time = 2000
+format = " [│](bold #1A1A2E) [⏱ $duration]($style)"
+style = "#4169E1"
+
+[line_break]
+disabled = false
