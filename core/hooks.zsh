@@ -28,14 +28,22 @@ if [[ -z "$HEROSHELL_SESSION_SHOWN" ]]; then
     python3 "$HEROSHELL_INSTALL/hero" _session 2>/dev/null
 fi
 
-# precmd hook — runs before each prompt
+# precmd hook — runs before each prompt, captures exit code and fires context quotes
 function _heroshell_precmd() {
-    export HEROSHELL_LAST_EXIT=$?
-    python3 "$HEROSHELL_INSTALL/hero" _stat "$HEROSHELL_LAST_CMD" "$HEROSHELL_LAST_EXIT" 2>/dev/null &!
+    local _last_exit=$?
+    export HEROSHELL_LAST_EXIT=$_last_exit
+    # Failure quote — non-zero exit on a real command
+    if [[ $_last_exit -ne 0 ]] && [[ -n "$HEROSHELL_LAST_CMD" ]]; then
+        python3 "$HEROSHELL_INSTALL/hero" _quote failure 2>/dev/null
+    fi
+    # Git push success quote
+    if [[ $_last_exit -eq 0 ]] && [[ "$HEROSHELL_LAST_CMD" == *"git push"* ]]; then
+        python3 "$HEROSHELL_INSTALL/hero" _quote git_push 2>/dev/null
+    fi
 }
 add-zsh-hook precmd _heroshell_precmd
 
-# preexec hook — runs before each command
+# preexec hook — records the command about to run
 function _heroshell_preexec() {
     export HEROSHELL_LAST_CMD="$1"
 }

@@ -68,15 +68,21 @@ echo "        ✓ done"
 # Add to shell rc
 echo "  [5/6] Adding to $SHELL_RC..."
 HOOK_LINE="export HEROSHELL_INSTALL=\"$INSTALL_DIR\""
-HOOK_LINE2="source $CONFIG_DIR/hooks.zsh  # HeroShell"
+HOOK_LINE2="export PATH=\"$INSTALL_DIR:\$PATH\"  # HeroShell PATH"
+HOOK_LINE3="source $CONFIG_DIR/hooks.zsh  # HeroShell"
 
 if ! grep -q "HeroShell" "$SHELL_RC" 2>/dev/null; then
     echo "" >> "$SHELL_RC"
     echo "$HOOK_LINE" >> "$SHELL_RC"
     echo "$HOOK_LINE2" >> "$SHELL_RC"
+    echo "$HOOK_LINE3" >> "$SHELL_RC"
     echo "        ✓ added to $SHELL_RC"
 else
     sed -i "s|HEROSHELL_INSTALL=.*|HEROSHELL_INSTALL=\"$INSTALL_DIR\"|g" "$SHELL_RC"
+    # Add PATH line if not already present
+    if ! grep -q "HeroShell PATH" "$SHELL_RC" 2>/dev/null; then
+        sed -i "/HEROSHELL_INSTALL/a export PATH=\"$INSTALL_DIR:\$PATH\"  # HeroShell PATH" "$SHELL_RC"
+    fi
     echo "        ✓ updated in $SHELL_RC"
 fi
 

@@ -31,21 +31,40 @@ def switch_theme(theme):
     # Write current theme
     set_current_theme(theme)
 
-    # Source colors in current shell (written to a temp file sourced by hook)
+    # Copy colors and aliases so the next terminal open sources them
+    import shutil
     colors_src = theme_dir / "colors.sh"
     active_colors = CONFIG_DIR / "active_colors.sh"
     if colors_src.exists():
-        import shutil
         shutil.copy(colors_src, active_colors)
 
-    # Source aliases
     aliases_src = theme_dir / "aliases.sh"
     active_aliases = CONFIG_DIR / "active_aliases.sh"
     if aliases_src.exists():
-        import shutil
         shutil.copy(aliases_src, active_aliases)
 
+    # Apply terminal colors immediately via OSC escape sequences
+    _apply_colors_now(theme)
+
     return True
+
+
+def _apply_colors_now(theme):
+    """Print OSC escape sequences to change the current terminal's appearance."""
+    import sys
+    if theme == "batman":
+        fg = "#FFFFFF"; bg = "#0A0A0A"; cursor = "#F0C040"; title = "\U0001F987 BATCAVE"
+    else:
+        fg = "#FFFFFF"; bg = "#0D0D0D"; cursor = "#E23636"; title = "\U0001F577 SPIDER-VERSE"
+
+    def osc(seq):
+        sys.stdout.write(f"\033]{seq}\007")
+
+    osc(f"10;{fg}")
+    osc(f"11;{bg}")
+    osc(f"12;{cursor}")
+    osc(f"0;{title}")
+    sys.stdout.flush()
 
 def run_cinematic(theme=None):
     """Run the startup animation for the given theme."""

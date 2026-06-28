@@ -60,10 +60,20 @@ def main():
         return
 
     if cmd == "_track":
-        # Track command stats
         return
 
     if cmd == "_stat":
+        return
+
+    if cmd == "_quote":
+        from core.theme_engine import get_quote
+        from rich.console import Console
+        context = args[1] if len(args) > 1 else "startup"
+        quote = get_quote(context=context)
+        if quote:
+            theme = get_current_theme()
+            p = "#F0C040" if theme == "batman" else "#E23636"
+            Console().print(f"\n  [{p}]{quote}[/{p}]\n")
         return
 
     # Theme switching

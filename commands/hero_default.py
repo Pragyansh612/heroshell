@@ -70,7 +70,7 @@ def health_label(theme_cfg, system):
     cpu = system.get("cpu_pct", 0)
     ram = system.get("ram_pct", 0)
     disk = system.get("disk_pct", 0)
-    if cpu > 85 or ram > 90 or disk > 90:
+    if (cpu > 85 and ram > 90) or disk > 95:
         return f"[bold red]CRITICAL[/bold red]"
     if cpu > 60 or ram > 75 or disk > 80:
         return f"[{theme_cfg['warn']}]WARNING[/{theme_cfg['warn']}]"

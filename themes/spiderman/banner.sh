@@ -1,76 +1,149 @@
 #!/usr/bin/env bash
+# Spider-Man startup cinematic — suit powering on, HUD snap-in
+# Reference: design/engine.js bootKinetic()
 python3 << 'PYEOF'
-import time, sys
+import time
 
-def clear(): print('\033[2J\033[H', end='', flush=True)
-def red(s): return f'\033[38;2;226;54;54m{s}\033[0m'
-def blue(s): return f'\033[38;2;65;105;225m{s}\033[0m'
-def dim(s): return f'\033[38;2;60;60;80m{s}\033[0m'
-def white(s): return f'\033[97m{s}\033[0m'
-def p(s=''): print(s, flush=True)
-def sleep(s): time.sleep(s)
+RE = '\033[38;2;226;54;54m'   # red
+BL = '\033[38;2;65;105;225m'  # blue
+DM = '\033[38;2;60;60;80m'    # dim
+RS = '\033[0m'
+CL = '\033[2J\033[H'
 
-WEB = """
-         ╲           │           ╱
-  ╲       ╲          │          ╱       ╱
-   ╲       ╲╮        │        ╭╱       ╱
-╭───╲───────╳────────┼────────╳───────╱───╮
-│    ╲     ╱│╲       │       ╱│╲     ╱    │
-│     ╲   ╱ │ ╲      │      ╱ │ ╲   ╱     │
-├──────╳───┼──╲──────┼──────╱──┼───╳──────┤
-│     ╱ ╲   │   ╲    │    ╱   │   ╱ ╲     │
-╰───╱─────╲─┼─────╲──┼──╱─────┼─╱─────╲───╯
-   ╱       ╰╯        │       ╰╮       ╲
-  ╱                  │                 ╲
-"""
+def r(s): return f'{RE}{s}{RS}'
+def b(s): return f'{BL}{s}{RS}'
+def d(s): return f'{DM}{s}{RS}'
+def p(*args): print(*args, flush=True)
+def clr():    print(CL, end='', flush=True)
 
-clear()
+W  = 60   # HUD interior width
+H  = 11   # HUD interior height
+CX = W // 2
 
-# Frame 1 — HUD corners snap in fast
-p(blue("  ┌" + " " * 52 + "┐"))
-for _ in range(7):
-    p(blue("  │") + " " * 52 + blue("│"))
-p(blue("  └" + " " * 52 + "┘"))
-sleep(0.15)
+def render_grid(g, hud_color=None):
+    """Print HUD frame + grid contents. hud_color defaults to blue."""
+    hc = hud_color or b
+    p(hc("┌" + "─" * W + "┐"))
+    for row in g:
+        line = "".join(row)
+        p(b("│") + r(line) + b("│"))
+    p(hc("└" + "─" * W + "┘"))
 
-# Frame 2 — targeting reticle sweeps in
-clear()
-p(blue("  ┌" + " " * 52 + "┐"))
-for i in range(7):
-    if i == 3:
-        p(blue("  │") + " " * 22 + red("[ + ]") + " " * 25 + blue("│"))
-    else:
-        p(blue("  │") + " " * 52 + blue("│"))
-p(blue("  └" + " " * 52 + "┘"))
-sleep(0.15)
+def empty_grid():
+    return [[" "] * W for _ in range(H)]
 
-# Frame 3 — web logo pulses in
-clear()
-for line in WEB.split('\n'):
-    p(red(line))
-sleep(0.2)
+def place(g, row, col, s):
+    for i, ch in enumerate(s):
+        if 0 <= row < H and 0 <= col + i < W:
+            g[row][col + i] = ch
 
-# Frame 4 — HUD elements slide in from edges
-clear()
-for line in WEB.split('\n'):
-    p(red(line))
-p()
-hud_items = [
-    ("GYRO", "stable"),
-    ("OPTICS", "locked"),
-    ("UPLINK", "4ms"),
-    ("VEX", "online"),
+# KN_LOGO — adapted from design/ascii.js KN_LOGO (web lattice, 50 chars wide)
+KN_LOGO = [
+"            ╲           │           ╱            ",
+"     ╲       ╲          │          ╱       ╱     ",
+"      ╲       ╲╮        │        ╭╱       ╱      ",
+"   ╭───╲───────╳────────┼────────╳───────╱───╮   ",
+"   │    ╲     ╱│╲       │       ╱│╲     ╱    │   ",
+"   │     ╲   ╱ │ ╲      │      ╱ │ ╲   ╱     │   ",
+"   ├──────╳───┼──╲──────┼──────╱──┼───╳──────┤   ",
+"   │     ╱ ╲   │   ╲    │    ╱   │   ╱ ╲     │   ",
+"   │    ╱   ╲  │    ╲   │   ╱    │  ╱   ╲    │   ",
+"   ╰───╱─────╲─┼─────╲──┼──╱─────┼─╱─────╲───╯   ",
+"      ╱       ╰╯        │       ╰╮       ╲        ",
+"     ╱                  │                 ╲       ",
+"            ╱           │           ╲            ",
 ]
-for key, val in hud_items:
-    print(f"  {red('●')}  {dim(key.ljust(10))}{blue(val)}", flush=True)
+
+# ── Stage 1: blank HUD frame ─────────────────────────────────────
+clr()
+g = empty_grid()
+render_grid(g)
+p(); p(b("  SUIT · OFFLINE") + "  " + d("STAND BY"))
+time.sleep(0.28)
+
+# ── Stage 2: corner HUD elements snap in ─────────────────────────
+clr()
+g = empty_grid()
+place(g, 1,    1,      "[GYRO]")
+place(g, 1,    W - 7,  "[AUX] ")
+place(g, H-2,  1,      "[OPTIC]")
+place(g, H-2,  W - 6,  "[NET] ")
+render_grid(g)
+p(); p(r("  HUD · CALIBRATING") + "  " + d("STAGE 2 / 5"))
+time.sleep(0.2)
+
+# ── Stage 3: targeting reticle sweeps inward ─────────────────────
+base_grid = [row[:] for row in g]  # preserve corner labels
+for step in range(7, -1, -1):
+    clr()
+    gg = [row[:] for row in base_grid]
+    lx = CX - 5 - step
+    rx = CX + 5 + step
+    if lx >= 0:
+        place(gg, H//2, lx, "[ ")
+    if rx < W:
+        place(gg, H//2, rx - 1, " ]")
+    if step <= 2:
+        for i in range(-2, 3):
+            if 0 <= CX + i < W:
+                gg[H//2][CX + i] = "─"
+        if H//2 - 1 >= 0: gg[H//2 - 1][CX] = "│"
+        if H//2 + 1 <  H: gg[H//2 + 1][CX] = "│"
+        gg[H//2][CX] = "+"
+    render_grid(gg)
+    p(); p(r("  TARGETING · LOCK") + "  " + d("STAGE 3 / 5"))
+    time.sleep(0.05)
+
+time.sleep(0.18)
+
+# ── Stage 4: VEX messages appear in frame ────────────────────────
+clr()
+g2 = empty_grid()
+place(g2, 1,    1,      "[GYRO]")
+place(g2, 1,    W - 7,  "[AUX] ")
+place(g2, H-2,  1,      "[OPTIC]")
+place(g2, H-2,  W - 6,  "[NET] ")
+# crosshair locked
+for i in range(-2, 3): g2[H//2][CX + i] = "─"
+g2[H//2 - 1][CX] = "│"; g2[H//2 + 1][CX] = "│"; g2[H//2][CX] = "+"
+# VEX text
+place(g2, H//2 - 3, CX - 14, "▸ VEX online")
+place(g2, H//2 - 2, CX - 14, "▸ web cache loaded")
+place(g2, H//2 - 1, CX - 14, "▸ uplink locked · 4ms")
+render_grid(g2)
+p(); p(r("  VEX · ONLINE") + "  " + d("STAGE 4 / 5"))
+time.sleep(0.5)
+
+# ── Stage 5: web lattice logo + VEX greeting ─────────────────────
+clr()
+for logo_line in KN_LOGO:
+    p(r(logo_line))
+p()
+vex_items = ["VEX online", "web cache loaded", "uplink locked · 4ms"]
+for item in vex_items:
+    p(f"  {r('▸')}  {d(item)}")
     time.sleep(0.07)
 
-# Frame 5 — SUIT ONLINE + VEX greeting
-sleep(0.15)
+time.sleep(0.15)
 p()
-p(red("  ●  SUIT ONLINE"))
-sleep(0.2)
-p(blue("  VEX") + dim(" ›  hey. we're up."))
+p(r("  ●  SUIT ONLINE"))
+time.sleep(0.2)
+p(b("  VEX") + d(" ›  hey. we're up."))
 p()
-sleep(0.35)
+
+# Startup quote
+import json, random, os
+hs_dir = os.environ.get('HEROSHELL_INSTALL', '')
+if hs_dir:
+    try:
+        qf = os.path.join(hs_dir, 'themes/spiderman/quotes.json')
+        with open(qf) as _f:
+            _q = json.load(_f).get('startup', [])
+        if _q:
+            p(d('  "' + random.choice(_q) + '"'))
+            p()
+    except Exception:
+        pass
+
+time.sleep(0.4)
 PYEOF
